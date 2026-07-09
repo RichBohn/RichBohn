@@ -1,42 +1,41 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
 import App from './App'
 
-describe('App', () => {
-  it('renders the hero name', () => {
-    render(<App />)
+function renderApp(initialRoute = '/') {
+  return render(
+    <MemoryRouter initialEntries={[initialRoute]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+describe('SellMoreNow site', () => {
+  it('renders the home hero headline', () => {
+    renderApp()
     expect(
-      screen.getByRole('heading', { level: 1, name: /rich bohn/i }),
+      screen.getByRole('heading', {
+        name: /cut through 15,000 solutions/i,
+      }),
     ).toBeInTheDocument()
   })
 
-  it('renders navigation links', () => {
-    render(<App />)
-    expect(screen.getByRole('link', { name: /projects/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /contact/i })).toBeInTheDocument()
+  it('renders audience doors on the home page', () => {
+    renderApp()
+    expect(screen.getByText(/I'm a software developer/i)).toBeInTheDocument()
+    expect(screen.getByText(/I'm choosing a CRM/i)).toBeInTheDocument()
   })
 
-  it('renders all project cards', () => {
-    render(<App />)
-    expect(
-      screen.getByRole('heading', { name: /realtime analytics dashboard/i }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: /distributed task scheduler/i }),
-    ).toBeInTheDocument()
+  it('renders the CRM Stack page', () => {
+    renderApp('/crm-stack')
+    expect(screen.getByRole('heading', { name: /CRM Stack/i })).toBeInTheDocument()
+    expect(screen.getByText(/CRM Core/i)).toBeInTheDocument()
   })
 
-  it('submits the contact form and shows a success message', () => {
-    render(<App />)
-    fireEvent.change(screen.getByPlaceholderText(/you@example.com/i), {
-      target: { value: 'test@example.com' },
-    })
-    fireEvent.change(screen.getByPlaceholderText(/tell me about your project/i), {
-      target: { value: 'Hello there' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: /send message/i }))
-    expect(screen.getByRole('status')).toHaveTextContent(
-      /your message has been sent/i,
-    )
+  it('renders a software snapshot page', () => {
+    renderApp('/snapshot/hubspot-crm')
+    expect(screen.getByRole('heading', { name: /HubSpot CRM/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Buy the Kindle review on Amazon/i })).toBeInTheDocument()
   })
 })
